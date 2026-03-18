@@ -1,58 +1,65 @@
 # Azamon Local Search
 
-This project applies local search techniques to a travel-offer assignment optimization problem.
+Azamon is a logistics optimization problem for package distribution. Each day, the company must assign outgoing packages to shipping offers from multiple carriers while satisfying capacity, delivery-time, and customer-satisfaction constraints.
 
 ## Developers
 - [Federica Caretta](https://www.linkedin.com/in/fcarettacortegiani/)
 - [Alex Jimenez Sanso](https://www.linkedin.com/in/alex-jimenez-sanso/)
 - [Carlos Lesmes](https://www.linkedin.com/in/carlos-lesmes-b17130251/)
 
-## Project description
 
-Many real-world optimization problems require assigning resources under constraints, where searching every possible configuration is not feasible because the space grows exponentially. This project models that scenario with travel clients and offers:
+## Problem description
 
-- Each client has preferences and constraints for the travel offers they can receive.
-- Each offer has characteristics such as price and capacity.
-- The objective is to assign offers to clients to maximize overall client satisfaction while minimizing total cost.
+For a given day and city, we must choose a distribution of packages among available offers so as to minimize cost and/or maximize customer happiness.
 
-The problem is solved as a local search optimization task. Instead of exhaustive exploration, the system iteratively improves a current assignment by applying small changes and moving toward better solutions.
+Each carrier offer is characterized by:
+- Maximum total package weight it can transport (between 5 and 50 kg, in 5 kg increments)
+- Price per transported kilogram
+- Number of days to deliver
 
-### State representation and operators
+Each package has:
+- Weight in multiples of 0.5 kg (never above 10 kg)
+- Priority-dependent delivery requirement and extra cost:
+  - Priority 1 day: must be delivered in 1 day, +€5
+  - Priority 2–3 days: must be delivered in at most 3 days, +€3
+  - Priority 4–5 days: must be delivered in at most 5 days, +€1.5
 
-Each state is a complete assignment of offers to clients. Candidate neighboring states are generated with operators that modify the current solution:
+Additional logistics cost:
+- Storage in warehouse before pickup, at €0.25 per kilogram per day
+- Happiness contribution based on how early each package is delivered
 
-- Move: assign a client to a different offer
-- Swap: exchange the offers assigned to two clients
-- Swap 2x1: redistribute assignments among multiple clients
-- Empty and Fill: remove assignments from a specific offer and redistribute them
+The search space grows very quickly with number of packages and offers, and finding the exact optimum under all constraints is hard. A full exhaustive search is usually impractical.
 
-These operators allow the search process to explore the solution space and progressively improve solution quality.
+This motivates a local-search approach: we can compute the cost of any distribution directly, which makes objective evaluation fast, and we accept high-quality (possibly suboptimal) solutions.
 
-### Heuristics
+## Search model
 
-The quality of a state is evaluated with different heuristics:
+A candidate state is one complete assignment of packages to offers.
 
-- Cost heuristic: evaluates the economic cost of the current assignment.
-- Happiness heuristic: evaluates how well client preferences are satisfied.
-- Combined heuristic: balances cost and happiness through weighted factors.
+Neighborhood operators used to explore adjacent solutions include:
+- Move: assign a package to a different offer
+- Swap: exchange assignments between two packages
+- Swap 2x1: redistribute multiple assignments
+- Empty and Fill: empty one offer and reallocate its packages
 
-### Initial solution strategies
+These moves allow incremental exploration of the assignment space.
 
-Different strategies are available to generate initial assignments. The starting solution can strongly influence performance, convergence speed, and final quality.
+## Heuristics
 
-Once initialized, the local search loop repeatedly applies operators according to the selected heuristic to reach a high-quality solution that balances low cost and high satisfaction.
+The project uses different objective functions to guide search:
+- Cost heuristic
+- Happiness heuristic
+- Combined weighted heuristic (cost + happiness trade-off)
 
-### Experimental evaluation
+## Search strategies
 
-The project includes experiments to compare:
+The code implements and compares local search strategies, including:
+- Hill Climbing
+- Simulated Annealing
 
-- heuristics,
-- neighborhood operators,
-- and initial solution strategies.
+Different initialization methods are used because starting states strongly affect search quality and convergence.
 
-The experiments measure both solution quality and computational performance.
-
-This project was developed as part of the Artificial Intelligence course at FIB-UPC (Universitat Politècnica de Catalunya).
+The experiments evaluate algorithm behavior over solution quality and execution cost.
 
 ## Build and run instructions
 
